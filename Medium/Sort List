@@ -1,0 +1,88 @@
+/**
+ * Definition for singly-linked list.
+ * public class ListNode {
+ *     int val;
+ *     ListNode next;
+ *     ListNode() {}
+ *     ListNode(int val) { this.val = val; }
+ *     ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+ * }
+ */
+
+class Solution {
+    public ListNode sortList(ListNode head) {
+        if (head == null || head.next == null) {
+            return head;
+        }
+
+        int length = 0;
+        ListNode current = head;
+
+        while (current != null) {
+            length++;
+            current = current.next;
+        }
+
+        ListNode dummy = new ListNode(0, head);
+
+        for (int size = 1; size < length; size *= 2) {
+            ListNode previous = dummy;
+            current = dummy.next;
+
+            while (current != null) {
+                ListNode left = current;
+                ListNode right = split(left, size);
+                current = split(right, size);
+
+                ListNode[] merged = merge(left, right);
+
+                previous.next = merged[0];
+                merged[1].next = current;
+                previous = merged[1];
+            }
+        }
+
+        return dummy.next;
+    }
+
+    private ListNode split(ListNode head, int size) {
+        while (head != null && size > 1) {
+            head = head.next;
+            size--;
+        }
+
+        if (head == null) {
+            return null;
+        }
+
+        ListNode remaining = head.next;
+        head.next = null;
+
+        return remaining;
+    }
+
+    private ListNode[] merge(ListNode first, ListNode second) {
+        ListNode dummy = new ListNode();
+        ListNode tail = dummy;
+
+        while (first != null && second != null) {
+            if (first.val <= second.val) {
+                tail.next = first;
+                first = first.next;
+            } else {
+                tail.next = second;
+                second = second.next;
+            }
+
+            tail = tail.next;
+        }
+
+        tail.next = first != null ? first : second;
+
+        while (tail.next != null) {
+            tail = tail.next;
+        }
+
+        return new ListNode[]{dummy.next, tail};
+    }
+}

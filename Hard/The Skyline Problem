@@ -1,0 +1,61 @@
+class Solution {
+    public List<List<Integer>> getSkyline(int[][] buildings) {
+        List<int[]> events = new ArrayList<>();
+
+        for (int[] building : buildings) {
+            int left = building[0];
+            int right = building[1];
+            int height = building[2];
+
+            events.add(new int[]{left, -height});
+            events.add(new int[]{right, height});
+        }
+
+        events.sort((a, b) -> {
+            if (a[0] != b[0]) {
+                return Integer.compare(a[0], b[0]);
+            }
+
+            return Integer.compare(a[1], b[1]);
+        });
+
+        TreeMap<Integer, Integer> activeHeights =
+                new TreeMap<>(Collections.reverseOrder());
+
+        activeHeights.put(0, 1);
+
+        List<List<Integer>> result = new ArrayList<>();
+        int previousMaxHeight = 0;
+
+        for (int[] event : events) {
+            int x = event[0];
+            int height = event[1];
+
+            if (height < 0) {
+                int actualHeight = -height;
+
+                activeHeights.put(
+                    actualHeight,
+                    activeHeights.getOrDefault(actualHeight, 0) + 1
+                );
+            } else {
+                int count = activeHeights.get(height);
+
+                if (count == 1) {
+                    activeHeights.remove(height);
+                } else {
+                    activeHeights.put(height, count - 1);
+                }
+            }
+
+            int currentMaxHeight = activeHeights.firstKey();
+
+            if (currentMaxHeight != previousMaxHeight) {
+                result.add(Arrays.asList(x, currentMaxHeight));
+                previousMaxHeight = currentMaxHeight;
+            }
+        }
+
+        return result;
+    }
+}

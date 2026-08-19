@@ -1,0 +1,40 @@
+class Solution {
+    public int[] topKFrequent(int[] nums, int k) {
+        final int OFFSET = 10_000;
+        final int RANGE = 20_001;
+
+        int[] frequency = new int[RANGE];
+
+        for (int num : nums) {
+            frequency[num + OFFSET]++;
+        }
+
+        int[] head = new int[nums.length + 1];
+        int[] next = new int[RANGE];
+
+        java.util.Arrays.fill(head, -1);
+
+        for (int valueIndex = 0; valueIndex < RANGE; valueIndex++) {
+            int count = frequency[valueIndex];
+
+            if (count > 0) {
+                next[valueIndex] = head[count];
+                head[count] = valueIndex;
+            }
+        }
+
+        int[] answer = new int[k];
+        int answerIndex = 0;
+
+        for (int count = nums.length; count > 0 && answerIndex < k; count--) {
+            int valueIndex = head[count];
+
+            while (valueIndex != -1 && answerIndex < k) {
+                answer[answerIndex++] = valueIndex - OFFSET;
+                valueIndex = next[valueIndex];
+            }
+        }
+
+        return answer;
+    }
+}
