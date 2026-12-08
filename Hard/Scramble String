@@ -1,0 +1,55 @@
+class Solution {
+    private char[] a, b;
+    private byte[][][] memo;
+
+    public boolean isScramble(String s1, String s2) {
+        if (s1.equals(s2)) return true;
+
+        int n = s1.length();
+        a = s1.toCharArray();
+        b = s2.toCharArray();
+        memo = new byte[n][n][n + 1];
+
+        return solve(0, 0, n);
+    }
+
+    private boolean solve(int i, int j, int len) {
+        if (memo[i][j][len] != 0) {
+            return memo[i][j][len] == 1;
+        }
+
+        int[] freq = new int[26];
+        boolean equal = true;
+
+        for (int k = 0; k < len; k++) {
+            freq[a[i + k] - 'a']++;
+            freq[b[j + k] - 'a']--;
+
+            if (a[i + k] != b[j + k]) equal = false;
+        }
+
+        if (equal) {
+            memo[i][j][len] = 1;
+            return true;
+        }
+
+        for (int count : freq) {
+            if (count != 0) {
+                memo[i][j][len] = -1;
+                return false;
+            }
+        }
+
+        for (int k = 1; k < len; k++) {
+            if ((solve(i, j, k) && solve(i + k, j + k, len - k))
+                    || (solve(i, j + len - k, k)
+                    && solve(i + k, j, len - k))) {
+                memo[i][j][len] = 1;
+                return true;
+            }
+        }
+
+        memo[i][j][len] = -1;
+        return false;
+    }
+}

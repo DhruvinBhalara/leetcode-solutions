@@ -1,0 +1,35 @@
+class Solution {
+    public double mincostToHireWorkers(int[] quality, int[] wage, int k) {
+        int n = quality.length;
+        Integer[] order = new Integer[n];
+
+        for (int i = 0; i < n; i++) {
+            order[i] = i;
+        }
+
+        Arrays.sort(order, (a, b) ->
+            Long.compare((long) wage[a] * quality[b],
+                         (long) wage[b] * quality[a])
+        );
+
+        PriorityQueue<Integer> heap = new PriorityQueue<>(Collections.reverseOrder());
+
+        int sum = 0;
+        double ans = Double.POSITIVE_INFINITY;
+
+        for (int i : order) {
+            heap.offer(quality[i]);
+            sum += quality[i];
+
+            if (heap.size() > k) {
+                sum -= heap.poll();
+            }
+
+            if (heap.size() == k) {
+                ans = Math.min(ans, (double) sum * wage[i] / quality[i]);
+            }
+        }
+
+        return ans;
+    }
+}

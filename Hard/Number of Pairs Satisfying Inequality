@@ -1,0 +1,21 @@
+class Solution {
+    public long numberOfPairs(int[] nums1, int[] nums2, int diff) {
+        int[] bit = new int[40002];
+        long ans = 0;
+
+        for (int i = 0; i < nums1.length; i++) {
+            int index = nums1[i] - nums2[i] + 20001;
+            int limit = Math.min(index + diff, 40001);
+
+            for (int j = limit; j > 0; j -= j & -j) {
+                ans += bit[j];
+            }
+
+            for (int j = index; j < bit.length; j += j & -j) {
+                bit[j]++;
+            }
+        }
+
+        return ans;
+    }
+}

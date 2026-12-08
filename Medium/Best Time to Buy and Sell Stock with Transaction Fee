@@ -1,0 +1,19 @@
+class Solution {
+    public int maxProfit(int[] prices, int fee) {
+        int buy = prices[0] + fee;
+        int profit = 0;
+
+        for (int i = 1; i < prices.length; i++) {
+            int price = prices[i];
+
+            if (price + fee < buy) {
+                buy = price + fee;
+            } else if (price > buy) {
+                profit += price - buy;
+                buy = price;
+            }
+        }
+
+        return profit;
+    }
+}

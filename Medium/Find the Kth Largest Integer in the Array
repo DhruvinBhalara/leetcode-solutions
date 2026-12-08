@@ -1,0 +1,46 @@
+class Solution {
+    public String kthLargestNumber(String[] nums, int k) {
+        int target = nums.length - k;
+        int left = 0, right = nums.length - 1;
+
+        while (left < right) {
+            String pivot = nums[java.util.concurrent.ThreadLocalRandom
+                               .current().nextInt(left, right + 1)];
+
+            int low = left, mid = left, high = right;
+
+            while (mid <= high) {
+                int cmp = compare(nums[mid], pivot);
+
+                if (cmp < 0) {
+                    swap(nums, low++, mid++);
+                } else if (cmp > 0) {
+                    swap(nums, mid, high--);
+                } else {
+                    mid++;
+                }
+            }
+
+            if (target < low) {
+                right = low - 1;
+            } else if (target > high) {
+                left = high + 1;
+            } else {
+                return nums[target];
+            }
+        }
+
+        return nums[target];
+    }
+
+    private int compare(String a, String b) {
+        int diff = a.length() - b.length();
+        return diff != 0 ? diff : a.compareTo(b);
+    }
+
+    private void swap(String[] nums, int i, int j) {
+        String temp = nums[i];
+        nums[i] = nums[j];
+        nums[j] = temp;
+    }
+}

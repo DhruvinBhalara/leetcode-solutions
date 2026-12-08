@@ -1,0 +1,37 @@
+class Solution {
+    public boolean isPossible(int[] nums) {
+        int one = 0, two = 0, three = 0;
+        int prev = nums[0] - 1;
+        int i = 0, n = nums.length;
+
+        while (i < n) {
+            int curr = nums[i];
+            int count = 0;
+
+            while (i < n && nums[i] == curr) {
+                count++;
+                i++;
+            }
+
+            if (curr != prev + 1) {
+                if (one > 0 || two > 0) return false;
+
+                one = count;
+                two = three = 0;
+            } else {
+                if (count < one + two) return false;
+
+                int remaining = count - one - two;
+                int extend = Math.min(three, remaining);
+
+                three = two + extend;
+                two = one;
+                one = remaining - extend;
+            }
+
+            prev = curr;
+        }
+
+        return one == 0 && two == 0;
+    }
+}

@@ -1,0 +1,17 @@
+class Solution {
+    public int numRabbits(int[] answers) {
+        int[] remaining = new int[1000];
+        int total = 0;
+
+        for (int x : answers) {
+            if (remaining[x] == 0) {
+                total += x + 1;
+                remaining[x] = x;
+            } else {
+                remaining[x]--;
+            }
+        }
+
+        return total;
+    }
+}

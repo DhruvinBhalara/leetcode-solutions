@@ -1,0 +1,38 @@
+class Solution {
+    public int longestSubstring(String s, int k) {
+        if (k <= 1) return s.length();
+        if (s.length() < k) return 0;
+
+        return solve(s.toCharArray(), 0, s.length(), k);
+    }
+
+    private int solve(char[] s, int start, int end, int k) {
+        if (end - start < k) return 0;
+
+        int[] freq = new int[26];
+
+        for (int i = start; i < end; i++) {
+            freq[s[i] - 'a']++;
+        }
+
+        int max = 0;
+        int left = start;
+
+        for (int i = start; i < end; i++) {
+            if (freq[s[i] - 'a'] < k) {
+                if (i - left >= k) {
+                    max = Math.max(max, solve(s, left, i, k));
+                }
+                left = i + 1;
+            }
+        }
+
+        if (left == start) return end - start;
+
+        if (end - left > max && end - left >= k) {
+            max = Math.max(max, solve(s, left, end, k));
+        }
+
+        return max;
+    }
+}

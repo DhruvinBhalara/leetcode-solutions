@@ -1,0 +1,49 @@
+class Solution {
+    private static final int MOD = 1_000_000_007;
+
+    public int maximumSumSubsequence(int[] nums, int[][] queries) {
+        int n = nums.length;
+        int size = 1;
+
+        while (size < n) size <<= 1;
+
+        long[] s00 = new long[size << 1];
+        long[] s01 = new long[size << 1];
+        long[] s10 = new long[size << 1];
+        long[] s11 = new long[size << 1];
+
+        for (int i = 0; i < n; i++) {
+            s11[size + i] = Math.max(0, nums[i]);
+        }
+
+        for (int i = size - 1; i > 0; i--) {
+            merge(i, s00, s01, s10, s11);
+        }
+
+        long ans = 0;
+
+        for (int[] q : queries) {
+            int pos = size + q[0];
+            s11[pos] = Math.max(0, q[1]);
+
+            for (pos >>= 1; pos > 0; pos >>= 1) {
+                merge(pos, s00, s01, s10, s11);
+            }
+
+            ans += s11[1];
+        }
+
+        return (int) (ans % MOD);
+    }
+
+    private void merge(int i, long[] s00, long[] s01,
+                       long[] s10, long[] s11) {
+        int l = i << 1;
+        int r = l | 1;
+
+        s00[i] = Math.max(s00[l] + s10[r], s01[l] + s00[r]);
+        s01[i] = Math.max(s00[l] + s11[r], s01[l] + s01[r]);
+        s10[i] = Math.max(s10[l] + s10[r], s11[l] + s00[r]);
+        s11[i] = Math.max(s10[l] + s11[r], s11[l] + s01[r]);
+    }
+}

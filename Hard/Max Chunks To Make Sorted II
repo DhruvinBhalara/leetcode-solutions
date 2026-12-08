@@ -1,0 +1,22 @@
+class Solution {
+    public int maxChunksToSorted(int[] arr) {
+        int[] stack = new int[arr.length];
+        int size = 0;
+
+        for (int num : arr) {
+            if (size == 0 || num >= stack[size - 1]) {
+                stack[size++] = num;
+            } else {
+                int max = stack[--size];
+
+                while (size > 0 && stack[size - 1] > num) {
+                    size--;
+                }
+
+                stack[size++] = max;
+            }
+        }
+
+        return size;
+    }
+}

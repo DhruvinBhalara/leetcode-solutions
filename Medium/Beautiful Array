@@ -1,0 +1,19 @@
+class Solution {
+    public int[] beautifulArray(int n) {
+        int[] result = new int[n];
+        build(result, 0, n, 1, 1);
+        return result;
+    }
+
+    private void build(int[] result, int index, int n, int start, int step) {
+        if (n == 1) {
+            result[index] = start;
+            return;
+        }
+
+        int odd = (n + 1) >> 1;
+
+        build(result, index, odd, start, step << 1);
+        build(result, index + odd, n >> 1, start + step, step << 1);
+    }
+}

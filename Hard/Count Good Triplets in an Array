@@ -1,0 +1,32 @@
+class Solution {
+    public long goodTriplets(int[] nums1, int[] nums2) {
+        int n = nums1.length;
+        int[] pos = new int[n];
+        int[] bit = new int[n + 1];
+
+        for (int i = 0; i < n; i++) {
+            pos[nums2[i]] = i;
+        }
+
+        long ans = 0;
+
+        for (int i = 0; i < n; i++) {
+            int index = pos[nums1[i]];
+            int left = 0;
+
+            for (int j = index; j > 0; j -= j & -j) {
+                left += bit[j];
+            }
+
+            int right = n - 1 - index - (i - left);
+
+            ans += (long) left * right;
+
+            for (int j = index + 1; j <= n; j += j & -j) {
+                bit[j]++;
+            }
+        }
+
+        return ans;
+    }
+}

@@ -1,0 +1,31 @@
+class Solution {
+    public String predictPartyVictory(String senate) {
+        int n = senate.length();
+        int[] radiant = new int[n];
+        int[] dire = new int[n];
+
+        int rHead = 0, rTail = 0;
+        int dHead = 0, dTail = 0;
+
+        for (int i = 0; i < n; i++) {
+            if (senate.charAt(i) == 'R') {
+                radiant[rTail++] = i;
+            } else {
+                dire[dTail++] = i;
+            }
+        }
+
+        while (rHead < rTail && dHead < dTail) {
+            int r = radiant[rHead++ % n];
+            int d = dire[dHead++ % n];
+
+            if (r < d) {
+                radiant[rTail++ % n] = r + n;
+            } else {
+                dire[dTail++ % n] = d + n;
+            }
+        }
+
+        return rHead < rTail ? "Radiant" : "Dire";
+    }
+}

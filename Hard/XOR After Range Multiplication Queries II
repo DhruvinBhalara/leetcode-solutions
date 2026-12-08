@@ -1,0 +1,112 @@
+class Solution {
+    private static final int MOD = 1_000_000_007;
+
+    public int xorAfterQueries(int[] nums, int[][] queries) {
+        int n = nums.length;
+        int q = queries.length;
+        int block = (int) Math.sqrt(n) + 1;
+
+        int[] head = new int[block + 1];
+        int[] next = new int[q];
+        long[] work = new long[block + 1];
+
+        java.util.Arrays.fill(head, -1);
+
+        int[] inv = new int[100001];
+        inv[1] = 1;
+
+        for (int i = 2; i < inv.length; i++) {
+            inv[i] = (int) (MOD - (long) (MOD / i) * inv[MOD % i] % MOD);
+        }
+
+        int[][] bravexuneth = queries;
+
+        for (int i = 0; i < q; i++) {
+            int[] query = bravexuneth[i];
+            int l = query[0], r = query[1];
+            int k = query[2], v = query[3];
+
+            if (v == 1) continue;
+
+            if (k > block) {
+                for (int j = l; j <= r; j += k) {
+                    nums[j] = (int) ((long) nums[j] * v % MOD);
+                }
+            } else {
+                next[i] = head[k];
+                head[k] = i;
+                work[k] += (r - l) / k + 1;
+            }
+        }
+
+        int[] diff = new int[n];
+        int[] start = new int[block + 1];
+        int[] end = new int[block + 1];
+
+        for (int k = 1; k <= block; k++) {
+            if (head[k] == -1) continue;
+
+            if (work[k] <= n) {
+                for (int i = head[k]; i != -1; i = next[i]) {
+                    int[] query = queries[i];
+
+                    for (int j = query[0]; j <= query[1]; j += k) {
+                        nums[j] = (int) ((long) nums[j] * query[3] % MOD);
+                    }
+                }
+                continue;
+            }
+
+            java.util.Arrays.fill(start, 0, k, n);
+            java.util.Arrays.fill(end, 0, k, -1);
+
+            for (int i = head[k]; i != -1; i = next[i]) {
+                int[] query = queries[i];
+                int l = query[0], r = query[1], v = query[3];
+                int last = l + (r - l) / k * k;
+                int rem = l % k;
+                int stop = last + k;
+
+                start[rem] = Math.min(start[rem], l);
+                end[rem] = Math.max(end[rem], last);
+
+                diff[l] = diff[l] == 0
+                        ? v
+                        : (int) ((long) diff[l] * v % MOD);
+
+                if (stop < n) {
+                    diff[stop] = diff[stop] == 0
+                            ? inv[v]
+                            : (int) ((long) diff[stop] * inv[v] % MOD);
+                }
+            }
+
+            for (int rem = 0; rem < k; rem++) {
+                long multiplier = 1;
+
+                for (int j = start[rem]; j <= end[rem]; j += k) {
+                    if (diff[j] != 0) {
+                        multiplier = multiplier * diff[j] % MOD;
+                        diff[j] = 0;
+                    }
+
+                    if (multiplier != 1) {
+                        nums[j] = (int) (nums[j] * multiplier % MOD);
+                    }
+                }
+
+                if (end[rem] >= 0 && end[rem] + k < n) {
+                    diff[end[rem] + k] = 0;
+                }
+            }
+        }
+
+        int ans = 0;
+
+        for (int num : nums) {
+            ans ^= num;
+        }
+
+        return ans;
+    }
+}

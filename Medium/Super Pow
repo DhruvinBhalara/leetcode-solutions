@@ -1,0 +1,28 @@
+class Solution {
+    public int superPow(int a, int[] b) {
+        int mod = 1337;
+        int exponent = 0;
+
+        for (int digit : b) {
+            exponent = exponent * 10 + digit;
+
+            if (exponent > 570) {
+                exponent = (exponent - 1) % 570 + 1;
+            }
+        }
+
+        a %= mod;
+        int result = 1;
+
+        while (exponent > 0) {
+            if ((exponent & 1) == 1) {
+                result = result * a % mod;
+            }
+
+            a = a * a % mod;
+            exponent >>= 1;
+        }
+
+        return result;
+    }
+}

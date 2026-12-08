@@ -1,0 +1,63 @@
+class Solution {
+    private int[] min, max, lazy;
+
+    public int longestBalanced(int[] nums) {
+        int n = nums.length;
+        int size = (n + 1) << 2;
+
+        min = new int[size];
+        max = new int[size];
+        lazy = new int[size];
+
+        int[] last = new int[100001];
+        int ans = 0;
+
+        for (int r = 0; r < n; r++) {
+            int x = nums[r];
+            int delta = (x & 1) == 0 ? 1 : -1;
+
+            update(1, 0, n, last[x], r, delta);
+            last[x] = r + 1;
+
+            int l = firstZero(1, 0, n, 0);
+            ans = Math.max(ans, r - l + 1);
+        }
+
+        return ans;
+    }
+
+    private void update(int node, int l, int r,
+                        int ql, int qr, int delta) {
+        if (ql <= l && r <= qr) {
+            min[node] += delta;
+            max[node] += delta;
+            lazy[node] += delta;
+            return;
+        }
+
+        int mid = (l + r) >>> 1;
+        int left = node << 1;
+        int right = left | 1;
+
+        if (ql <= mid) update(left, l, mid, ql, qr, delta);
+        if (qr > mid) update(right, mid + 1, r, ql, qr, delta);
+
+        min[node] = lazy[node] + Math.min(min[left], min[right]);
+        max[node] = lazy[node] + Math.max(max[left], max[right]);
+    }
+
+    private int firstZero(int node, int l, int r, int target) {
+        if (l == r) return l;
+
+        target -= lazy[node];
+
+        int mid = (l + r) >>> 1;
+        int left = node << 1;
+
+        if (min[left] <= target && target <= max[left]) {
+            return firstZero(left, l, mid, target);
+        }
+
+        return firstZero(left | 1, mid + 1, r, target);
+    }
+}

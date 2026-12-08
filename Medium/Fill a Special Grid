@@ -1,0 +1,25 @@
+class Solution {
+    public int[][] specialGrid(int n) {
+        int size = 1 << n;
+        int[][] grid = new int[size][size];
+
+        fill(grid, 0, 0, size, 0);
+
+        return grid;
+    }
+
+    private void fill(int[][] grid, int row, int col, int size, int start) {
+        if (size == 1) {
+            grid[row][col] = start;
+            return;
+        }
+
+        int half = size >> 1;
+        int count = half * half;
+
+        fill(grid, row, col + half, half, start);
+        fill(grid, row + half, col + half, half, start + count);
+        fill(grid, row + half, col, half, start + 2 * count);
+        fill(grid, row, col, half, start + 3 * count);
+    }
+}

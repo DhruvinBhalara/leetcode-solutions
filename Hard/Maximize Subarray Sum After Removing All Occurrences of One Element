@@ -1,0 +1,29 @@
+class Solution {
+    public long maxSubarraySum(int[] nums) {
+        Map<Integer, Long> minByValue = new HashMap<>();
+
+        long prefix = 0;
+        long minPrefix = 0;
+        long minModified = 0;
+        long ans = Long.MIN_VALUE;
+
+        for (int x : nums) {
+            prefix += x;
+            ans = Math.max(ans, prefix - minModified);
+
+            if (x < 0) {
+                long updated = Math.min(
+                    minPrefix, minByValue.getOrDefault(x, 0L)
+                ) + x;
+
+                minByValue.put(x, updated);
+                minModified = Math.min(minModified, updated);
+            }
+
+            minPrefix = Math.min(minPrefix, prefix);
+            minModified = Math.min(minModified, minPrefix);
+        }
+
+        return ans;
+    }
+}

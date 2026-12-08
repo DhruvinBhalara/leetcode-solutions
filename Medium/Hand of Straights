@@ -1,0 +1,35 @@
+class Solution {
+    public boolean isNStraightHand(int[] hand, int groupSize) {
+        if (hand.length % groupSize != 0) return false;
+        if (groupSize == 1) return true;
+
+        Map<Integer, Integer> freq = new HashMap<>();
+
+        for (int card : hand) {
+            freq.merge(card, 1, Integer::sum);
+        }
+
+        Arrays.sort(hand);
+
+        for (int card : hand) {
+            int count = freq.getOrDefault(card, 0);
+
+            if (count == 0) continue;
+
+            for (int i = 0; i < groupSize; i++) {
+                int next = card + i;
+                int available = freq.getOrDefault(next, 0);
+
+                if (available < count) return false;
+
+                if (available == count) {
+                    freq.remove(next);
+                } else {
+                    freq.put(next, available - count);
+                }
+            }
+        }
+
+        return true;
+    }
+}

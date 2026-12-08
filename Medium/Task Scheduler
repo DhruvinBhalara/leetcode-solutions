@@ -1,0 +1,21 @@
+class Solution {
+    public int leastInterval(char[] tasks, int n) {
+        if (n == 0) return tasks.length;
+
+        int[] freq = new int[26];
+        int max = 0, count = 0;
+
+        for (char task : tasks) {
+            int f = ++freq[task - 'A'];
+
+            if (f > max) {
+                max = f;
+                count = 1;
+            } else if (f == max) {
+                count++;
+            }
+        }
+
+        return Math.max(tasks.length, (max - 1) * (n + 1) + count);
+    }
+}

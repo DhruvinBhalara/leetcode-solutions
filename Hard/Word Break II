@@ -1,0 +1,48 @@
+class Solution {
+    public List<String> wordBreak(String s, List<String> wordDict) {
+        int n = s.length();
+        boolean[] dp = new boolean[n + 1];
+        List<String>[] next = new List[n];
+
+        dp[n] = true;
+
+        for (int i = n - 1; i >= 0; i--) {
+            next[i] = new ArrayList<>();
+
+            for (String word : wordDict) {
+                int end = i + word.length();
+
+                if (end <= n && dp[end] && s.startsWith(word, i)) {
+                    next[i].add(word);
+                    dp[i] = true;
+                }
+            }
+        }
+
+        List<String> result = new ArrayList<>();
+
+        if (dp[0]) {
+            dfs(0, n, next, new StringBuilder(), result);
+        }
+
+        return result;
+    }
+
+    private void dfs(int start, int n, List<String>[] next,
+                     StringBuilder path, List<String> result) {
+        if (start == n) {
+            result.add(path.toString());
+            return;
+        }
+
+        int len = path.length();
+
+        for (String word : next[start]) {
+            if (len > 0) path.append(' ');
+
+            path.append(word);
+            dfs(start + word.length(), n, next, path, result);
+            path.setLength(len);
+        }
+    }
+}

@@ -1,0 +1,39 @@
+class Solution {
+    public int createSortedArray(int[] instructions) {
+        int max = 0;
+
+        for (int num : instructions) {
+            max = Math.max(max, num);
+        }
+
+        int[] bit = new int[max + 1];
+        long cost = 0;
+        int MOD = 1_000_000_007;
+
+        for (int i = 0; i < instructions.length; i++) {
+            int num = instructions[i];
+
+            int less = query(bit, num - 1);
+            int greater = i - query(bit, num);
+
+            cost += Math.min(less, greater);
+
+            for (int j = num; j <= max; j += j & -j) {
+                bit[j]++;
+            }
+        }
+
+        return (int) (cost % MOD);
+    }
+
+    private int query(int[] bit, int index) {
+        int sum = 0;
+
+        while (index > 0) {
+            sum += bit[index];
+            index -= index & -index;
+        }
+
+        return sum;
+    }
+}

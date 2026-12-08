@@ -1,0 +1,32 @@
+class Solution {
+    public int maxCoins(int[] nums) {
+        int n = 0;
+        int[] balloons = new int[nums.length + 2];
+
+        balloons[n++] = 1;
+
+        for (int num : nums) {
+            if (num > 0) balloons[n++] = num;
+        }
+
+        balloons[n++] = 1;
+
+        int[][] dp = new int[n][n];
+
+        for (int left = n - 3; left >= 0; left--) {
+            for (int right = left + 2; right < n; right++) {
+                int product = balloons[left] * balloons[right];
+                int best = 0;
+
+                for (int k = left + 1; k < right; k++) {
+                    best = Math.max(best, dp[left][k] + dp[k][right]
+                                        + product * balloons[k]);
+                }
+
+                dp[left][right] = best;
+            }
+        }
+
+        return dp[0][n - 1];
+    }
+}

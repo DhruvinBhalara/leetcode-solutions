@@ -1,0 +1,85 @@
+class Solution {
+    public int[] subarrayMajority(int[] nums, int[][] queries) {
+        int n = nums.length, q = queries.length;
+        int[] values = nums.clone();
+        Arrays.sort(values);
+
+        int m = 0;
+        for (int x : values) {
+            if (m == 0 || values[m - 1] != x) {
+                values[m++] = x;
+            }
+        }
+
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) {
+            a[i] = Arrays.binarySearch(values, 0, m, nums[i]);
+        }
+
+        int blockSize = Math.max(1, (int) (n / Math.sqrt(q)));
+        long[] order = new long[q];
+
+        for (int i = 0; i < q; i++) {
+            order[i] = ((long) (queries[i][0] / blockSize) * n
+                        + queries[i][1]) * q + i;
+        }
+
+        Arrays.sort(order);
+
+        int[] ans = new int[q];
+        int[] freq = new int[m];
+
+        int block = -1, end = 0, right = -1;
+        int best = -1, maxFreq = 0;
+
+        for (long key : order) {
+            int idx = (int) (key % q);
+            int l = queries[idx][0];
+            int r = queries[idx][1];
+            int threshold = queries[idx][2];
+
+            int currentBlock = l / blockSize;
+
+            if (currentBlock != block) {
+                Arrays.fill(freq, 0);
+                block = currentBlock;
+                end = Math.min(n, (block + 1) * blockSize);
+                right = end - 1;
+                best = -1;
+                maxFreq = 0;
+            }
+
+            while (right < r) {
+                int x = a[++right];
+                int f = ++freq[x];
+
+                if (f > maxFreq || (f == maxFreq && x < best)) {
+                    maxFreq = f;
+                    best = x;
+                }
+            }
+
+            int tempBest = best;
+            int tempMax = maxFreq;
+            int limit = Math.min(r, end - 1);
+
+            for (int i = l; i <= limit; i++) {
+                int x = a[i];
+                int f = ++freq[x];
+
+                if (f > tempMax || (f == tempMax && x < tempBest)) {
+                    tempMax = f;
+                    tempBest = x;
+                }
+            }
+
+            ans[idx] = tempMax >= threshold ? values[tempBest] : -1;
+
+            for (int i = l; i <= limit; i++) {
+                freq[a[i]]--;
+            }
+        }
+
+        return ans;
+    }
+}

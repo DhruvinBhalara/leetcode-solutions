@@ -1,0 +1,25 @@
+class Solution {
+    public long countMajoritySubarrays(int[] nums, int target) {
+        int n = nums.length;
+        int[] freq = new int[2 * n + 1];
+
+        int balance = n;
+        int less = 0;
+        long ans = 0;
+
+        freq[balance] = 1;
+
+        for (int num : nums) {
+            if (num == target) {
+                less += freq[balance++];
+            } else {
+                less -= freq[--balance];
+            }
+
+            ans += less;
+            freq[balance]++;
+        }
+
+        return ans;
+    }
+}

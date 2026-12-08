@@ -1,0 +1,23 @@
+class Solution {
+    public int findMinMoves(int[] machines) {
+        int total = 0, n = machines.length;
+
+        for (int machine : machines) {
+            total += machine;
+        }
+
+        if (total % n != 0) return -1;
+
+        int avg = total / n;
+        int balance = 0, moves = 0;
+
+        for (int machine : machines) {
+            int diff = machine - avg;
+            balance += diff;
+
+            moves = Math.max(moves, Math.max(Math.abs(balance), diff));
+        }
+
+        return moves;
+    }
+}

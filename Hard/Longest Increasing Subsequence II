@@ -1,0 +1,48 @@
+class Solution {
+    public int lengthOfLIS(int[] nums, int k) {
+        int max = 0;
+
+        for (int x : nums) {
+            max = Math.max(max, x);
+        }
+
+        int size = 1;
+        while (size < max) size <<= 1;
+
+        int[] tree = new int[size << 1];
+        int ans = 0;
+
+        for (int x : nums) {
+            int l = size + Math.max(1, x - k) - 1;
+            int r = size + x - 1;
+            int best = 0;
+
+            while (l < r) {
+                if ((l & 1) == 1) best = Math.max(best, tree[l++]);
+                if ((r & 1) == 1) best = Math.max(best, tree[--r]);
+
+                l >>= 1;
+                r >>= 1;
+            }
+
+            int len = best + 1;
+            ans = Math.max(ans, len);
+
+            int pos = size + x - 1;
+
+            if (tree[pos] >= len) continue;
+
+            tree[pos] = len;
+
+            for (pos >>= 1; pos > 0; pos >>= 1) {
+                int val = Math.max(tree[pos << 1], tree[pos << 1 | 1]);
+
+                if (tree[pos] == val) break;
+
+                tree[pos] = val;
+            }
+        }
+
+        return ans;
+    }
+}

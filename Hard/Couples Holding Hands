@@ -1,0 +1,30 @@
+class Solution {
+    public int minSwapsCouples(int[] row) {
+        int n = row.length;
+        int[] pos = new int[n];
+        int swaps = 0;
+
+        for (int i = 0; i < n; i++) {
+            pos[row[i]] = i;
+        }
+
+        for (int i = 0; i < n; i += 2) {
+            int partner = row[i] ^ 1;
+
+            if (row[i + 1] == partner) continue;
+
+            int j = pos[partner];
+            int displaced = row[i + 1];
+
+            row[j] = displaced;
+            row[i + 1] = partner;
+
+            pos[displaced] = j;
+            pos[partner] = i + 1;
+
+            swaps++;
+        }
+
+        return swaps;
+    }
+}

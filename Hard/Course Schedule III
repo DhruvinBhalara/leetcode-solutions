@@ -1,0 +1,23 @@
+class Solution {
+    public int scheduleCourse(int[][] courses) {
+        Arrays.sort(courses, (a, b) -> Integer.compare(a[1], b[1]));
+
+        PriorityQueue<Integer> heap = new PriorityQueue<>(Collections.reverseOrder());
+        int time = 0;
+
+        for (int[] course : courses) {
+            int duration = course[0];
+            int deadline = course[1];
+
+            if (time + duration <= deadline) {
+                time += duration;
+                heap.offer(duration);
+            } else if (!heap.isEmpty() && heap.peek() > duration) {
+                time += duration - heap.poll();
+                heap.offer(duration);
+            }
+        }
+
+        return heap.size();
+    }
+}

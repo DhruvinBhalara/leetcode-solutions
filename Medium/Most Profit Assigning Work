@@ -1,0 +1,28 @@
+class Solution {
+    public int maxProfitAssignment(int[] difficulty, int[] profit, int[] worker) {
+        int max = 0;
+
+        for (int d : difficulty) {
+            max = Math.max(max, d);
+        }
+
+        int[] best = new int[max + 1];
+
+        for (int i = 0; i < difficulty.length; i++) {
+            int d = difficulty[i];
+            best[d] = Math.max(best[d], profit[i]);
+        }
+
+        for (int i = 1; i <= max; i++) {
+            best[i] = Math.max(best[i], best[i - 1]);
+        }
+
+        int total = 0;
+
+        for (int ability : worker) {
+            total += best[Math.min(ability, max)];
+        }
+
+        return total;
+    }
+}
